@@ -4,22 +4,26 @@ import post_processing as pp
 import pandas as pd
 import current_sweep as cs
 from pathlib import Path
-
 rm = pyvisa.ResourceManager()
-coreName = "GRC4x067_SA400MPa-475C_N2_NF450C_10min_2MHz_60mA"
-LCR_ADDRESS = "USB0::0x2A8D::0x2F01::MY46618973::0::INSTR"
 all_functions = ['LSQ', 'LSD', 'LSRS', 'LSRD', 'LPRP', 'LPG',
                  'ZTD', 'RX']
-lim_functions = ['LSQ', 'RX', 'ZTD']
-lcr = rm.open_resource(LCR_ADDRESS)
-current = '0.06'
-frequency = '2000000'
+
+# Change these variables
+core_name = "GRC4x067_SA400MPa-475C_N2_NF450C_10min_2MHz_60mA"
+LCR_ADDRESS = "USB0::0x2A8D::0x2F01::MY46618973::0::INSTR"
+save_path = rf"D:\GRC4.067 test results"
+lim_functions = ['LSQ', 'RX', 'ZTD'] # can change for loop in function to do all functions of the LCR
+sheet_name = "Frequency Sweep"
+current = '0.06' # Max current is 100mA or 0.1
+frequency = '2000000' # Max frequency is 2MHz
 measure_frequency = True
 
 # Dictionary of all the data
 data = {}
+lcr = rm.open_resource(LCR_ADDRESS)
+
 ### COULD MAKE THIS SET THE CONTROL VARIABLES THEN RETAIN THE SWEEP FOR THE REST OF THE PARAMS
-for function in lim_functions:
+for function in lim_functions: #can change to all_functions if needing to do all
     # Take measurement
     if measure_frequency:
         if function == 'LSRD':
@@ -75,8 +79,5 @@ for function in lim_functions:
 # Convert everything to one table
 df = pd.DataFrame(data)
 print(df)
-file_path = r"C:\Documents\Research\Inductor\Data\Excel\_Ribbon_Cores\Comparisons\AirCore\AirCoreData.xlsx"
-df.to_excel(
-    Path(rf"D:\GRC4.067 test results\LCR_Data\{coreName}").with_suffix(".xlsx"), sheet_name='Frequency Sweep', index=False)
-
+df.to_excel((Path(save_path) / Path(core_name).with_suffix(".xlsx")), sheet_name = sheet_name, index=False)
 print("Excel file created.")
